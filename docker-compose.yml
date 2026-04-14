@@ -1,0 +1,49 @@
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: topwiki-mongodb
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: topwiki
+      MONGO_INITDB_ROOT_PASSWORD: topwiki123
+      MONGO_INITDB_DATABASE: topwiki_iam
+    volumes:
+      - mongodb_data:/data/db
+      - ./scripts/init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
+    networks:
+      - topwiki-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: topwiki-backend
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://topwiki:topwiki123@mongodb:27017/topwiki_iam?authSource=admin
+      JWT_SECRET: topwiki-jwt-secret-key-change-in-production-must-be-at-least-256-bits
+    depends_on:
+      - mongodb
+    networks:
+      - topwiki-network
+
+  frontend:
+    build:
+      context: ./frontend/main-app
+      dockerfile: Dockerfile
+    container_name: topwiki-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - topwiki-network
+
+volumes:
+  mongodb_data:
+
+networks:
+  topwiki-network:
+    driver: bridge

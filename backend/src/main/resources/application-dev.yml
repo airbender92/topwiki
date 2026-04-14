@@ -1,0 +1,9 @@
+spring:
+  data:
+    mongodb:
+      uri: mongodb://topwiki:topwiki123@localhost:27017/topwiki_iam?authSource=admin
+
+logging:
+  level:
+    com.topwiki.iam: DEBUG
+    org.springframework.security: DEBUG
