@@ -11,4 +11,6 @@ public interface RoleRepository extends MongoRepository<Role, String> {
     Optional<Role> findByCode(String code);
 
     List<Role> findByIdIn(List<String> ids);
+    
+    boolean existsByCode(String code);
 }

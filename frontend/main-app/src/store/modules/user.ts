@@ -1,10 +1,10 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { getUserInfoApi } from '@/api/auth'
-import type { UserInfo } from '@/types/user'
+import type { UserInfoResponse } from '@/types/user'
 
 export const useUserStore = defineStore('user', () => {
-  const userInfo = ref<UserInfo | null>(null)
+  const userInfo = ref<UserInfoResponse | null>(null)
 
   async function fetchUserInfo() {
     const res = await getUserInfoApi()

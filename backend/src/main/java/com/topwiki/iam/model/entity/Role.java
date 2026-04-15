@@ -27,7 +27,7 @@ public class Role {
 
     private List<String> permissionIds = new ArrayList<>();
 
-    private boolean isSystem = false;
+    private boolean system = false;
 
     @CreatedDate
     private Instant createdAt;

@@ -11,6 +11,7 @@ import com.topwiki.iam.model.entity.Role;
 import com.topwiki.iam.model.entity.TokenBlacklist;
 import com.topwiki.iam.model.entity.User;
 import com.topwiki.iam.model.enums.UserStatus;
+import com.topwiki.iam.repository.PermissionRepository;
 import com.topwiki.iam.repository.RoleRepository;
 import com.topwiki.iam.repository.TokenBlacklistRepository;
 import com.topwiki.iam.repository.UserRepository;
@@ -36,6 +37,7 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
+    private final PermissionRepository permissionRepository;
     private final TokenBlacklistRepository tokenBlacklistRepository;
     private final JwtTokenProvider jwtTokenProvider;
     private final PasswordEncoder passwordEncoder;
@@ -158,9 +160,10 @@ public class AuthService {
 
     public UserInfoResponse getCurrentUser(String userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "User not found"));
+                    .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "User not found"));
 
         List<String> roleCodes = getRoleCodes(user);
+        List<String> permissions = getPermissions(user);
 
         return UserInfoResponse.builder()
                 .id(user.getId())
@@ -169,7 +172,28 @@ public class AuthService {
                 .nickname(user.getNickname())
                 .avatar(user.getAvatar())
                 .roles(roleCodes)
+                .permissions(permissions)
                 .build();
+    }
+
+    private List<String> getPermissions(User user) {
+        if (user.getRoleIds() == null || user.getRoleIds().isEmpty()) {
+            return List.of();
+        }
+        // 获取用户的所有角色
+        List<Role> roles = roleRepository.findByIdIn(user.getRoleIds());
+        // 收集所有角色的权限ID
+        List<String> permissionIds = roles.stream()
+                .flatMap(role -> role.getPermissionIds() != null ? role.getPermissionIds().stream() : java.util.stream.Stream.empty())
+                .distinct()
+                .toList();
+        // 根据权限ID获取权限代码
+        if (permissionIds.isEmpty()) {
+            return List.of();
+        }
+        return permissionRepository.findAllById(permissionIds).stream()
+                .map(permission -> permission.getCode())
+                .toList();
     }
 
     private List<String> getRoleCodes(User user) {

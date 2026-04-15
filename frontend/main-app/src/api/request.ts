@@ -50,6 +50,11 @@ service.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config
 
+    // Skip auto-refresh for /api/auth/me endpoint, let router guard handle it
+    if (originalRequest.url === '/api/auth/me') {
+      return Promise.reject(error)
+    }
+
     if (error.response?.status === 401 && !originalRequest._retry) {
       if (isRefreshing) {
         // Queue the request while refreshing

@@ -16,6 +16,30 @@
         <el-icon><Odometer /></el-icon>
         <template #title>Dashboard</template>
       </el-menu-item>
+      <el-menu-item index="/users">
+        <el-icon><User /></el-icon>
+        <template #title>用户管理</template>
+      </el-menu-item>
+      <el-menu-item index="/roles">
+        <el-icon><Avatar /></el-icon>
+        <template #title>角色管理</template>
+      </el-menu-item>
+      <el-menu-item index="/permissions">
+        <el-icon><Lock /></el-icon>
+        <template #title>权限管理</template>
+      </el-menu-item>
+      <el-menu-item index="/projects">
+        <el-icon><Briefcase /></el-icon>
+        <template #title>项目管理</template>
+      </el-menu-item>
+      <el-menu-item index="/sub-app">
+        <el-icon><Grid /></el-icon>
+        <template #title>子应用</template>
+      </el-menu-item>
+      <el-menu-item index="/sub-app-1">
+        <el-icon><Monitor /></el-icon>
+        <template #title>子应用 Dashboard</template>
+      </el-menu-item>
     </el-menu>
   </div>
 </template>
@@ -23,7 +47,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { Odometer } from '@element-plus/icons-vue'
+import { Odometer, User, Avatar, Lock, Grid, Briefcase, Monitor } from '@element-plus/icons-vue'
 
 defineProps<{
   collapsed: boolean
